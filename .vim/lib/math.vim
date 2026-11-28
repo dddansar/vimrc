@@ -196,11 +196,8 @@ function! MathMatches()
       syn match   SpMathFunctions  "\%#=1\w\@<!\%(curl\|grad\|div\|rot\|proj\|det\)\w\@!" contains=@NoSpell,SpMathNumInVar
       "------------------------------------------------------------------------
 
-      " Needed to not cap check
-      syn match   SpellNoCapSpell "\%#=1^\s*\<\%(if\|do\|or\)\>" contains=@NoSpell
       " Needed to cap check after ":"
       syn keyword SpellWordCapError2 ie in is it vs we an as at to so be un up us re ok on of he no me go contained
-      syn match   SpellWordCapError2 "\%(:\s*\)\@<=\<\%(if\|do\|or\)\>" contained
 
       let b:vim_you_autocorrect_include_groups = get(b:, 'vim_you_autocorrect_include_groups', [])
       let b:vim_you_autocorrect_include_groups += ['MathNotMultiVars2']

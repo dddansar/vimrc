@@ -957,8 +957,6 @@ function! LoadMappings()
       nnoremap <c-p> viwpgvy
    endif
 
-   " diff obtain entire file
-   nnoremap dO :%diffget<cr>
 
    " Paste last selected without using mouse.
    " cnoremap <a-p>   <middlemouse>
@@ -1240,6 +1238,26 @@ function! LoadMappings()
    nnoremap <silent> <a-u> :silent! call vim_you_autocorrect#undo_last()<cr>
    inoremap <silent> <a-r> <cmd>silent! call vim_you_autocorrect#redo_last()<cr>
    nnoremap <silent> <a-r> :silent! call vim_you_autocorrect#redo_last()<cr>
+
+
+   " Diff related mappings
+   function! s:DiffMappings() abort
+      if &diff
+         " diff obtain entire file
+         nnoremap dO :%diffget<cr>
+         " Go to next/previous diff change and obtain/put diff change
+         nnoremap dn ]cdo
+         nnoremap dN [cdo
+         nnoremap dm ]cdp
+         nnoremap dM [cdp
+      endif
+   endfunction
+   augroup DiffMappings
+      autocmd!
+      autocmd VimEnter,BufWinEnter * call s:DiffMappings()
+      autocmd OptionSet diff call s:DiffMappings()
+   augroup END
+
 
    "---------------------------------------------------------------------------
    " /d Search related mappings g/

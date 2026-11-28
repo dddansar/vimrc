@@ -93,6 +93,9 @@ function! SpellCapCheckDsb() abort
    silent! syn clear SpellWordCapErrorCom
    silent! syn clear SpellWordCapErrorCom2
    silent! syn clear SpellNoCapSpell
+   silent! syn clear SpellNoCapSpellColon
+   silent! syn clear SpellNoCapSpellCom
+   silent! syn clear SpellNoCapSpellColonCom
 endfunction
 
 
@@ -101,6 +104,7 @@ endfunction
 " Match capital spell errors on new lines not matched by spellcapcheck.
 " LineStartCap() will then automatically fix them on space or enter.
 function! SpellCapCheckAdd() abort
+
    if execute('syntax spell') =~# '\<toplevel\>'
       " Detect lower case at beginning of line
       hi  link    SpellWordCapError  SpellRare
@@ -108,9 +112,8 @@ function! SpellCapCheckAdd() abort
       " Detect lower case after a titled colon ":"
       hi  link    SpellWordCapError2 SpellRare
       syn match   SpellWordCapError2 "\<[a-z]\+\>" contained
-      " Allow these words to remain lowercase, skip cap checking them.
-      syn match   SpellNoCapSpell "\%#=1^\s*\<\%(else\|elif\|elseif\|end\|endif\|for\|while\|and\|alias\|xor\|xnor\|not\|nand\|nor\)\>" contains=@NoSpell
    endif
+
    " Also correct cap spell in comments
    if exists("b:comment_leader")
       " Use the same color as the comment highlight regardless of colorscheme.
@@ -135,6 +138,7 @@ function! SpellCapCheckAdd() abort
       hi  link    SpellWordCapErrorCom2 SpellCapCheckCom
       syn match   SpellWordCapErrorCom2 "\<[a-z]\+\>\%([ \t]\|\n\)\@=" contained
    endif
+
    " LineStartCap is applied after one of these characters is pressed.
    inoremap <buffer> <expr> <space> LineStartCap("\<space>")
    inoremap <buffer> <expr> <cr>    LineStartCap("\<cr>")
@@ -150,6 +154,29 @@ function! SpellCapCheckAdd() abort
    endif
    syn cluster ClusterSpellWordCapError contains=SpellWordCapError,SpellWordCapError2,SpellWordCapErrorCom,SpellWordCapErrorCom2
 endfunction
+
+
+" Ignore spell cap checking matches
+function! SpellIgnoreCapCheck() abort
+   " Words allowed to remain lowercase, skip cap checking them.
+   let s:nocap_words = '\<\%(if\|do\|or\|else\|elif\|elseif\|end\|endif\|for\|while\|and\|alias\|xor\|xnor\|not\|nand\|nor\|switch\|case\|default\)\>'
+
+   if execute('syntax spell') =~# '\<toplevel\>'
+      " Allow these words to remain lowercase, skip cap checking them.
+      execute 'syn match SpellNoCapSpell "\%#=1^\s*' . s:nocap_words . '" contains=@NoSpell'
+      execute 'syn match SpellNoCapSpellColon "' . s:nocap_words . '" contains=@NoSpell contained'
+   endif
+
+   " In comments
+   if exists("b:comment_leader")
+      " Allow these words to remain lowercase, skip cap checking them.
+      hi  link    SpellNoCapSpellCom Comment
+      execute 'syn match SpellNoCapSpellCom "' . b:comment_leader . '\s*' . s:nocap_words . '" contains=@NoSpell containedin=.*Comment.*'
+      hi  link    SpellNoCapSpellColonCom Comment
+      execute 'syn match SpellNoCapSpellColonCom "' . s:nocap_words . '" contains=@NoSpell contained'
+   endif
+endfunction
+
 
 " Fix capital spell errors on space or enter.
 function! LineStartCap(key) abort

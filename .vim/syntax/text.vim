@@ -151,6 +151,7 @@ call AllArrows()
 call AllParenBr()
 " call AllWebsites(0)
 call AllSeparators2() " needs to be before AllNumbers()
+call AllHLColon()
 call AllNumbers()
 call AllNumbersHex()
 if expand('%:t') =~# '\.uni\.txt$'
@@ -163,6 +164,7 @@ if expand('%:t') =~# '\.uni\.txt$'
    call AllUnwantedCharacters(1)
    call UnicodeNoSpell()
    call AllIgnoreSpellingsFunc()
+   call SpellIgnoreCapCheck()
 else
    call AllIgnoreSpellExtendedLatin(0)
    call AllUnwantedCharacters(0)
