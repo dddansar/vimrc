@@ -174,7 +174,7 @@ function! MathMatches()
       hi  link    SpMathMultiVars2 Constant
       syn match   SpMathMultiVars2 "\%#=1\w\@<![a-zA-Z][a-zA-Z]\%( \?\w\)\@!" contains=@NoSpell
 
-      syn keyword MathNotMultiVars2 Ie ie In in Is is It it vs We we An an As as At at To to So so Be be Un un Up up Us us Re re Ok ok On on Of of He he No no Me me Go go If Do Or
+      syn match MathNotMultiVars2 "\<\%([iI][enst]\|[vV]s\|[wW]e\|[aA][nst]\|[tT]o\|[sS]o\|[bB]e\|[uU][nps]\|[rR]e\|[oO][fhknx]\|[hH]e\|[nN]o\|[mM]e\|[gG]o\)\>"
       syn match   MathNotMultiVars2 "\%#=1\<by\>"
       syn match   SpMathMultiVars2  "\%#=1\%(\w \?\)\@<!by\%( \?\w\)\@!" contains=@NoSpell
       syn match   MathNotMultiVars3 "\<\%(if\|do\|or\)\>"
@@ -197,7 +197,8 @@ function! MathMatches()
       "------------------------------------------------------------------------
 
       " Needed to cap check after ":"
-      syn keyword SpellWordCapError2 ie in is it vs we an as at to so be un up us re ok on of he no me go contained
+      syn match SpellWordCapError "\%#=1^\s*\zs\<\%(i[enst]\|vs\|we\|a[nst]\|to\|so\|be\|u[nps]\|re\|o[fhknx]\|he\|no\|me\|go\)\>"
+      syn match SpellWordCapError2 "\<\%(i[enst]\|vs\|we\|a[nst]\|to\|so\|be\|u[nps]\|re\|o[fhknx]\|he\|no\|me\|go\)\>" contained
 
       let b:vim_you_autocorrect_include_groups = get(b:, 'vim_you_autocorrect_include_groups', [])
       let b:vim_you_autocorrect_include_groups += ['MathNotMultiVars2']

@@ -60,7 +60,12 @@ syn cluster ClusterCommentsPlusScope contains=.*Comment.*,AllNoteScope,AllViNote
 syn cluster ClusterCommentsPlusComScope contains=.*Comment.*,AllComNoteScope,AllComViNoteScope,AllComTodoScope,AllComViTodoScope,AllComWarningScope,AllComDoNotScope
 syn cluster ClusterCommentsPlusNoComScope contains=.*Comment.*,AllNoteScope,AllViNoteScope,AllTodoScope,AllViTodoScope,AllWarningScope,AllDoNotScope
 
+syn cluster ClusterScope contains=AllNoteScope,AllViNoteScope,AllTodoScope,AllViTodoScope,AllWarningScope,AllDoNotScope,AllComNoteScope,AllComViNoteScope,AllComTodoScope,AllComViTodoScope,AllComWarningScope,AllComDoNotScope
+syn cluster ClusterComScope contains=AllComNoteScope,AllComViNoteScope,AllComTodoScope,AllComViTodoScope,AllComWarningScope,AllComDoNotScope
+syn cluster ClusterNoComScope contains=AllNoteScope,AllViNoteScope,AllTodoScope,AllViTodoScope,AllWarningScope,AllDoNotScope
+
 syn cluster ClusterHLWords contains=AllHLAI,AllHLTodo,AllHLNote,AllHLViNote,AllHLViTodo,AllHLWarning,AllHLError,AllNoteScope,AllViNoteScope,AllTodoScope,AllViTodoScope,AllWarningScope,AllDoNotScope,SpAllHLNote,SpAllHLViNote,SpAllHLTodo,SpAllHLViTodo,SpAllHLWarning
+syn cluster ClusterHLWordsNoScope contains=AllHLAI,AllHLTodo,AllHLNote,AllHLViNote,AllHLViTodo,AllHLWarning,AllHLError,SpAllHLViNote,SpAllHLTodo,SpAllHLViTodo,SpAllHLWarning
 
 syn cluster ClusterAllSpellNoCol contains=AllSpellNoColor1,AllSpellNoColor2,AllSpellNoColor3,AllSpellNoColor4,AllSpellNoColor5
 syn cluster ClusterAllSpellComCol contains=AllSpellCommColor1,AllSpellCommColor2,AllSpellCommColor3,AllSpellCommColor4,AllSpellCommColor5
@@ -501,11 +506,15 @@ function! AllMultiWordLabel(contained_en)
       "       not match a word ending if it's followed by :!
       hi  link    AllMultiWordLabel  PreProc
       execute 'syn match   AllMultiWordLabel  +\%#=2' . (a:contained_en ? b:comment_leader : '^') .
-         \ '\%(\s*\%(["''(]\|-\s\)\?\<\%([A-ZÀ-ß0-9][a-zA-ZÀ-ÿ0-9_-]*\|[0-9]\+[a-zA-Z]\?\)\%(\>\|:\@=\)' .
+         \ '\s*\zs\%(\%(["''(]\|-\s\)\?\<\%([A-ZÀ-ß0-9][a-zA-ZÀ-ÿ0-9_-]*\|[0-9]\+[a-zA-Z]\?\)\%(\>\|:\@=\)' .
          \         '[''")+-]*\%( [&/] \@=\|[,.] \@=\|\%( [(]\|[.&/]\)[A-ZÀ-ß0-9]\@=\|''[a-z]\>\)*' .
-         \ '\)\+:\%(\s\|\n\)\@=\%(NOTE\?:\|TODO:\|WARNING:\)\@<!+' .
-         \ (a:contained_en ? 'hs=s+' . len(b:comment_leader) . ' contained containedin=.*Comment.* nextgroup=SpellWordCapErrorCom2 skipwhite' : ' nextgroup=SpellWordCapError2,@ClusterSpMath,MathNotMultiVars2,MathNotMultiVars3 skipwhite') .
-         \ ' contains=@NoSpell,@ClusterHLWords keepend'
+         \ '\s*\)\+\%(\s\)\@<!\%(:\s\|:\n\)\@=+' .
+         \ (a:contained_en ? ' contained containedin=.*Comment.* nextgroup=AllMultiWordColonCom' : ' nextgroup=AllMultiWordColon') .
+         \ ' contains=@NoSpell keepend'
+      hi  link    AllMultiWordColon  AllMultiWordLabel
+      syn match   AllMultiWordColon "\%(NOTE\|TODO\|WARNING\|DO NOT\)\@<!\>:" contained nextgroup=SpellWordCapError2,@ClusterSpMath,MathNotMultiVars2,MathNotMultiVars3,SpellNoCapSpellColon skipwhite
+      hi  link    AllMultiWordColonCom  AllMultiWordLabel
+      syn match   AllMultiWordColonCom ":" contained nextgroup=SpellWordCapErrorCom2,SpellNoCapSpellColonCom skipwhite
       " Matching Examples:
       " Chapter 1:
       " Part 2b:
@@ -909,32 +918,43 @@ function! AllHLWords()
    " NOTE: needs to be match, not keyword, so that AllHLExclamations can work.
    " NOTE: need to add :\@= because bash adds : as a iskeyword, so \> will
    "       not match a word ending if it's followed by :!
-   syn match AllHLAI      "\%#=1\<CLAUDE\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLAI      "\%#=1\<CHATGPT\%(\>\|:\@=\)" contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLAI      "\%#=1\<GEMINI\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLTodo    "\%#=1\<TODO\%(\>\|:\@=\)"    contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLNote    "\%#=1\<NOTE\%(\>\|:\@=\)"    contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLViNote  "\%#=1\<VINOTE\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLViTodo  "\%#=1\<VITODO\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLAiTodo  "\%#=1\<AITODO\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLWarning "\%#=1\<WARNING\%(\>\|:\@=\)" contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLWarning "\%#=1\<DO NOT\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLTodo    "\%#=1\<FIXME\%(\>\|:\@=\)"   contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLTodo    "\%#=1\<HACK\%(\>\|:\@=\)"    contains=@NoSpell containedin=@ClusterCommentsPlusScope nextgroup=AllHLColon
-   syn match AllHLError   "\%#=1\<ERROR\%(\>\|:\@=\)"   contains=@NoSpell containedin=.*String.*
+   syn match AllHLAI      "\%#=1\<CLAUDE\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLAI      "\%#=1\<CHATGPT\%(\>\|:\@=\)" contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLAI      "\%#=1\<GEMINI\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLTodo    "\%#=1\<TODO\%(\>\|:\@=\)"    contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLNote    "\%#=1\<NOTE\%(\>\|:\@=\)"    contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLViNote  "\%#=1\<VINOTE\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLViTodo  "\%#=1\<VITODO\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLAiTodo  "\%#=1\<AITODO\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLWarning "\%#=1\<WARNING\%(\>\|:\@=\)" contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLWarning "\%#=1\<DO NOT\%(\>\|:\@=\)"  contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLTodo    "\%#=1\<FIXME\%(\>\|:\@=\)"   contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLTodo    "\%#=1\<HACK\%(\>\|:\@=\)"    contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope nextgroup=AllHLColon
+   syn match AllHLError   "\%#=1\<ERROR\%(\>\|:\@=\)"   contains=@NoSpell containedin=@ClusterCommentsPlusNoComScope,.*String.* nextgroup=AllHLColon
 
-   syn match AllHLAI      "\%#=1\<CLAUDE\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
-   syn match AllHLAI      "\%#=1\<CHATGPT\%(\>\|:\@=\)" contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
-   syn match AllHLAI      "\%#=1\<GEMINI\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
-   syn match AllHLTodo    "\%#=1\<TODO\%(\>\|:\@=\)"    contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
-   syn match AllHLNote    "\%#=1\<NOTE\%(\>\|:\@=\)"    contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
-   syn match AllHLViNote  "\%#=1\<VINOTE\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
-   syn match AllHLViTodo  "\%#=1\<VITODO\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
-   syn match AllHLAiTodo  "\%#=1\<AITODO\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
-   syn match AllHLWarning "\%#=1\<WARNING\%(\>\|:\@=\)" contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
-   syn match AllHLWarning "\%#=1\<DO NOT\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
-   syn match AllHLTodo    "\%#=1\<FIXME\%(\>\|:\@=\)"   contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
-   syn match AllHLTodo    "\%#=1\<HACK\%(\>\|:\@=\)"    contains=@NoSpell contained containedin=.*Comment.* nextgroup=AllHLColonCom
+   hi  link    AllHLComAI          HLDodgerBlueBgB
+   hi  link    AllHLComNote        HLGreen3BgB
+   hi  link    AllHLComViNote      HLGreen1BgB
+   hi  link    AllHLComTodo        HLOrangeBgB
+   hi  link    AllHLComViTodo      HLYellow3BgB
+   hi  link    AllHLComAiTodo      HLDeepPinkBgB
+   hi  link    AllHLComWarning     HLOrangered1BgB
+   hi  link    AllHLComError       Exception
+ " hi  link    AllHLComError       HLRedBgB
+
+   syn match AllHLComAI      "\%#=1\<CLAUDE\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComAI      "\%#=1\<CHATGPT\%(\>\|:\@=\)" contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComAI      "\%#=1\<GEMINI\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComTodo    "\%#=1\<TODO\%(\>\|:\@=\)"    contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComNote    "\%#=1\<NOTE\%(\>\|:\@=\)"    contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComViNote  "\%#=1\<VINOTE\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComViTodo  "\%#=1\<VITODO\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComAiTodo  "\%#=1\<AITODO\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComWarning "\%#=1\<WARNING\%(\>\|:\@=\)" contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComWarning "\%#=1\<DO NOT\%(\>\|:\@=\)"  contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComTodo    "\%#=1\<FIXME\%(\>\|:\@=\)"   contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComTodo    "\%#=1\<HACK\%(\>\|:\@=\)"    contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
+   syn match AllHLComError   "\%#=1\<ERROR\%(\>\|:\@=\)"   contains=@NoSpell contained containedin=.*Comment.*,@ClusterComScope nextgroup=AllHLColonCom
 
 endfunction
 
@@ -960,41 +980,20 @@ function! AllHLExclamations()
       " TODO: NOTE: WARNING: ... !!! The !!! should match the WARNING color !!! not TODO !!!    or NOTE !!!
       " WARNING: TODO: NOTE: ... !!! The !!! should match the NOTE    color !!! not WARNING !!! or TODO !!!
       " NOTE: WARNING: TODO: ... !!! The !!! should match the TODO    color !!! not NOTE !!!    or WARNING !!!
-      syn region AllComNoteScope    matchgroup=SpAllHLNote     start="\%#=1\<NOTE\%(:\|\>\)\@="      skip="\%#=1!!\+\ze.*!!"  end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
-      syn region AllComViNoteScope  matchgroup=SpAllHLViNote   start="\%#=1\<VINOTE\%(:\|\>\)\@="    skip="\%#=1!!\+\ze.*!!"  end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
-      syn region AllComTodoScope    matchgroup=SpAllHLTodo     start="\%#=1\<TODO\%(:\|\>\)\@="      skip="\%#=1[!?][!?]\+\ze.*[!?][!?]" end="\%#=1[!?][!?][!?]*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
-      syn region AllComViTodoScope  matchgroup=SpAllHLViTodo   start="\%#=1\<VITODO\%(:\|\>\)\@="    skip="\%#=1[!?][!?]\+\ze.*[!?][!?]" end="\%#=1[!?][!?][!?]*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
-      syn region AllComWarningScope matchgroup=SpAllHLWarning  start="\%#=1\<WARNING\%(:\|\>\)\@="   skip="\%#=1!!\+\ze.*!!"  end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
-      syn region AllComDoNotScope   matchgroup=SpAllHLWarning  start="\%#=1\<DO NOT\%(:\|\>\)\@="    skip="\%#=1!!\+\ze.*!!"  end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
-
+      syn region AllComNoteScope    start="\zs\%(\<NOTE\%(:\|\>\)\)"      skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
+      syn region AllComViNoteScope  start="\zs\%(\<VINOTE\%(:\|\>\)\)"    skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
+      syn region AllComTodoScope    start="\zs\%(\<TODO\%(:\|\>\)\)"      skip="\%#=1[!?][!?]\+\ze.*[!?][!?]" end="\%#=1[!?][!?][!?]*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
+      syn region AllComViTodoScope  start="\zs\%(\<VITODO\%(:\|\>\)\)"    skip="\%#=1[!?][!?]\+\ze.*[!?][!?]" end="\%#=1[!?][!?][!?]*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
+      syn region AllComWarningScope start="\zs\%(\<WARNING\%(:\|\>\)\)"   skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
+      syn region AllComDoNotScope   start="\zs\%(\<DO NOT\%(:\|\>\)\)"    skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contained containedin=.*Comment.* contains=vimCommentString,SpUnicodeNoSpellCom
 
       " NOTE: When not contained in comment, need to contain TOP!!!
-      syn region AllNoteScope    matchgroup=SpAllHLNote     start="\%#=1\<NOTE\%(:\|\>\)\@="      skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
-      syn region AllViNoteScope  matchgroup=SpAllHLViNote   start="\%#=1\<VINOTE\%(:\|\>\)\@="    skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
-      syn region AllTodoScope    matchgroup=SpAllHLTodo     start="\%#=1\<TODO\%(:\|\>\)\@="      skip="\%#=1[!?][!?]\+\ze.*[!?][!?]" end="\%#=1[!?][!?][!?]*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
-      syn region AllViTodoScope  matchgroup=SpAllHLViTodo   start="\%#=1\<VITODO\%(:\|\>\)\@="    skip="\%#=1[!?][!?]\+\ze.*[!?][!?]" end="\%#=1[!?][!?][!?]*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
-      syn region AllWarningScope matchgroup=SpAllHLWarning  start="\%#=1\<WARNING\%(:\|\>\)\@="   skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
-      syn region AllDoNotScope   matchgroup=SpAllHLWarning  start="\%#=1\<DO NOT\%(:\|\>\)\@="    skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
-
-
-
-      " NOTE: This works but has worse performance!!!
-      " syn match AllNoteScope    "\<NOTE\%(:\|\>\)\@=\%(.\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!\)*!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLNote,AllHLNote
-      " syn match AllViNoteScope  "\<VINOTE\%(:\|\>\)\@=\%(.\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!\)*!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLViNote,AllHLViNote
-      " syn match AllTodoScope    "\<TODO\%(:\|\>\)\@=\%(.\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!\)*!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLTodo,AllHLTodo
-      " syn match AllViTodoScope  "\<VITODO\%(:\|\>\)\@=\%(.\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!\)*!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLViTodo,AllHLViTodo
-      " syn match AllWarningScope "\<WARNING\%(:\|\>\)\@=\%(.\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!\)*!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLWarning,AllHLWarning
-      " syn match AllDoNotScope   "\<DO NOT\%(:\|\>\)\@=\%(.\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!\)*!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLWarning,AllHLWarning
-
-
-      " NOTE: This does not correctly match!!
-      " syn match AllNoteScope    "\<NOTE\%(:\|\>\)\@=.*\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLNote,AllHLNote
-      " syn match AllViNoteScope  "\<VINOTE\%(:\|\>\)\@=.*\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLViNote,AllHLViNote
-      " syn match AllTodoScope    "\<TODO\%(:\|\>\)\@=.*\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLTodo,AllHLTodo
-      " syn match AllViTodoScope  "\<VITODO\%(:\|\>\)\@=.*\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLViTodo,AllHLViTodo
-      " syn match AllWarningScope "\<WARNING\%(:\|\>\)\@=.*\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLWarning,AllHLWarning
-      " syn match AllDoNotScope   "\<DO NOT\%(:\|\>\)\@=.*\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\@<!!!!*" keepend transparent containedin=.*Comment.* contains=SpAllHLWarning,AllHLWarning
-
+      syn region AllNoteScope       start="\zs\%(\<NOTE\%(:\|\>\)\)"      skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
+      syn region AllViNoteScope     start="\zs\%(\<VINOTE\%(:\|\>\)\)"    skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
+      syn region AllTodoScope       start="\zs\%(\<TODO\%(:\|\>\)\)"      skip="\%#=1[!?][!?]\+\ze.*[!?][!?]" end="\%#=1[!?][!?][!?]*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
+      syn region AllViTodoScope     start="\zs\%(\<VITODO\%(:\|\>\)\)"    skip="\%#=1[!?][!?]\+\ze.*[!?][!?]" end="\%#=1[!?][!?][!?]*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
+      syn region AllWarningScope    start="\zs\%(\<WARNING\%(:\|\>\)\)"   skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
+      syn region AllDoNotScope      start="\zs\%(\<DO NOT\%(:\|\>\)\)"    skip="\%#=1!!\+\ze.*!!" end="\%#=1!!!*" end="\%#=1\ze\<\%(TODO\|VINOTE\|VITODO\|WARNING\|DO NOT\|NOTE\)\>" keepend transparent oneline contains=TOP
 
       " NOTE: Allows multiple !!! occurrences per keyword !!! - WARNING: matches !!! with closest !!! keyword !!!
       syn match SpAllHLNote    "\%#=1!!!*"              contained containedin=AllComNoteScope,AllNoteScope
@@ -1357,14 +1356,14 @@ function! AllFilesDefaultSyntax()
       call AllWebsites(1)
       call AllEmails(1)
    endif
-   call AllHLWords()
-   call AllHLExclamations()
+   if (&filetype != 'text')
+      call AllHLWords()
+      call AllHLExclamations()
+      call AllUnwantedCharacters(0)
+   endif
    call AllTitles()
    call AllSudo()
    call AllCopyright()
-   if (&filetype != 'text')
-      call AllUnwantedCharacters(0)
-   endif
    call AllFontStyles(1)
 endfunction
 
