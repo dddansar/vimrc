@@ -52,11 +52,19 @@ let b:spell_loaded = 1
 "------------------------------------------------------------------------------
 setlocal spell
 setlocal spelllang=en,en_us
+if exists("b:spell_loaded") && isdirectory($vim_spell_path)
+   " NOTE: By default Vim assigns a spellfile based on the first spelllang.
+   " Adding more files to the spellfile allows using commands like 2zg instead
+   " of zg to add a word to the 2nd spellfile dictionary instead of the 1st.
+   set spellfile=$vim_spell_path/en.utf-8.add
+endif
 if exists("b:spell_loaded") && filereadable(expand($vim_spell_path . "/math.utf-8.spl"))
    setlocal spelllang+=math
+   set spellfile+=$vim_spell_path/math.utf-8.add
 endif
 if exists("b:spell_loaded") && filereadable(expand($vim_spell_path . "/programming.utf-8.spl"))
    setlocal spelllang+=programming
+   set spellfile+=$vim_spell_path/programming.utf-8.add
 endif
 " Ignore uppercase of first word.
 " Default: spellcapcheck=[.?!]\_[\])'"^I ]\+
@@ -156,24 +164,34 @@ function! SpellCapCheckAdd() abort
 endfunction
 
 
-" Ignore spell cap checking matches
+" Ignore spell cap checking on the following matches
 function! SpellIgnoreCapCheck() abort
    " Words allowed to remain lowercase, skip cap checking them.
-   let s:nocap_words = '\<\%(if\|do\|or\|else\|elif\|elseif\|end\|endif\|for\|while\|and\|alias\|xor\|xnor\|not\|nand\|nor\|switch\|case\|default\)\>'
+   let s:nocap_words_cond  = '\<\%(if\|e\%(lse\|lif\|lsif\|lseif\|nd\%(if\)\?\)\|for\%(each\)\?\|while\|do\|switch\|case\|default\|break\|continue\|return\|goto\|alias\)\>'
+   let s:nocap_words_logic = '\<\%(or\|and\|x\%(or\|nor\)\|n\%(ot\|and\|or\)\)\>'
+   let s:nocap_words_logic_end = '\<\%(or\|and\|not\)\>'
 
    if execute('syntax spell') =~# '\<toplevel\>'
       " Allow these words to remain lowercase, skip cap checking them.
-      execute 'syn match SpellNoCapSpell "\%#=1^\s*' . s:nocap_words . '" contains=@NoSpell'
-      execute 'syn match SpellNoCapSpellColon "' . s:nocap_words . '" contains=@NoSpell contained'
+      hi  link    SpellNoCapSpell1  Conditional
+      execute 'syn match SpellNoCapSpell1 "\%#=1^\s*' . s:nocap_words_cond  . '" contains=@NoSpell'
+      hi  link    SpellNoCapSpell2  Function
+      execute 'syn match SpellNoCapSpell2 "\%#=1^\s*' . s:nocap_words_logic . '" contains=@NoSpell'
+      execute 'syn match SpellNoCapSpell2 "\%#=1' . s:nocap_words_logic_end . '$" contains=@NoSpell'
+
+      execute 'syn match SpellNoCapSpellColon "' . s:nocap_words_cond  . '" contains=@NoSpell contained'
+      execute 'syn match SpellNoCapSpellColon "' . s:nocap_words_logic . '" contains=@NoSpell contained'
    endif
 
    " In comments
    if exists("b:comment_leader")
       " Allow these words to remain lowercase, skip cap checking them.
       hi  link    SpellNoCapSpellCom Comment
-      execute 'syn match SpellNoCapSpellCom "' . b:comment_leader . '\s*' . s:nocap_words . '" contains=@NoSpell containedin=.*Comment.*'
+      execute 'syn match SpellNoCapSpellCom "' . b:comment_leader . '\s*' . s:nocap_words_cond  . '" contains=@NoSpell containedin=.*Comment.*'
+      execute 'syn match SpellNoCapSpellCom "' . b:comment_leader . '\s*' . s:nocap_words_logic . '" contains=@NoSpell containedin=.*Comment.*'
       hi  link    SpellNoCapSpellColonCom Comment
-      execute 'syn match SpellNoCapSpellColonCom "' . s:nocap_words . '" contains=@NoSpell contained'
+      execute 'syn match SpellNoCapSpellColonCom "' . s:nocap_words_cond  . '" contains=@NoSpell contained'
+      execute 'syn match SpellNoCapSpellColonCom "' . s:nocap_words_logic . '" contains=@NoSpell contained'
    endif
 endfunction
 

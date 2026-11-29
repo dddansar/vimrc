@@ -65,6 +65,7 @@ source $vim_folder_path/lib/unicode.vim
 
 if exists("b:spell_loaded") && filereadable(expand($vim_spell_path . "/lean.utf-8.spl"))
    setlocal spelllang+=lean
+   set spellfile+=$vim_spell_path/lean.utf-8.add
 endif
 
 hi  link    LeanSlash    Operator
