@@ -62,6 +62,7 @@ source $vim_folder_path/lib/abbrev.vim
 
 source $vim_folder_path/lib/math_mappings.vim
 source $vim_folder_path/lib/unicode.vim
+call UnicodeNoSpell()
 
 if exists("b:spell_loaded") && filereadable(expand($vim_spell_path . "/lean.utf-8.spl"))
    setlocal spelllang+=lean
