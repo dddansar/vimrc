@@ -152,7 +152,6 @@ function! SpellCapCheckAdd() abort
    inoremap <buffer> <expr> <cr>    "<c-g>u" . LineStartCap("\<cr>")
    inoremap <buffer> <expr> <space> LineStartCap("\<space>")
    inoremap <buffer> <expr> '       LineStartCap("'")
-
    " My edits to vim_you_autocorrect means it does not autocorrect words in
    " syntax groups. Below are the syntax groups I want it to autocorrect in.
    let b:vim_you_autocorrect_include_groups = get(b:, 'vim_you_autocorrect_include_groups', [])
@@ -183,9 +182,6 @@ function! SpellIgnoreCapCheck() abort
 
       execute 'syn match SpellNoCapSpellColon "' . s:nocap_words_cond  . '" contains=@NoSpell contained'
       execute 'syn match SpellNoCapSpellColon "' . s:nocap_words_logic . '" contains=@NoSpell contained'
-
-      " Match loops and conditionals anywhere if followed by a parenthesis.
-      execute 'syn match SpellNoCapSpell1 "' . s:nocap_words_cond  . '\%([([]\)\@=" contains=@NoSpell containedin=SpellNoCapSpellColon,SpUnicodeNoSpell'
    endif
 
    " In comments

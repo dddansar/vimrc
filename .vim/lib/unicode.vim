@@ -2679,7 +2679,7 @@ inorea <buffer> __y        ʸ<left><right><c-r>=Eatchar('\s')<cr>
 inorea <buffer> __z        ᶻ<left><right><c-r>=Eatchar('\s')<cr>
 
 hi  link    UnicodeSPNum Number
-syn match   UnicodeSPNum "[⁰¹²³⁴⁵⁶⁷⁸⁹ᣛ]" contains=@NoSpell contained containedin=RegexRanges,@ClusterSpMath,vimMapRhs,SpUnicodeNoSpell
+syn match   UnicodeSPNum "[⁰¹²³⁴-⁹]" contains=@NoSpell contained containedin=RegexRanges,@ClusterSpMath,vimMapRhs,SpUnicodeNoSpell
 
 hi  link    UnicodeSPOps Function
 syn match   UnicodeSPOps "[⁺⁻˜ˆ·ꜝꜞ]" contains=@NoSpell contained containedin=RegexRanges,@ClusterSpMath,vimMapRhs,SpUnicodeNoSpell
@@ -3045,7 +3045,7 @@ syn match   UnicodaSBParen "[₍₎]" contains=@NoSpell contained containedin=Re
 " syn match   UnicodeSPSets "[꜁꜆꜇]" contains=@NoSpell contained containedin=RegexRanges,@ClusterSpMath,vimMapRhs,SpUnicodeNoSpell
 
 hi  link    UnicodeSBNum Number
-syn match   UnicodeSBNum "[₀-₉𝆗]" contains=@NoSpell contained containedin=RegexRanges,@ClusterSpMath,vimMapRhs,SpUnicodeNoSpell
+syn match   UnicodeSBNum "[₀-₉]" contains=@NoSpell contained containedin=RegexRanges,@ClusterSpMath,vimMapRhs,SpUnicodeNoSpell
 
 " Greek superscript
 " Many were missing!

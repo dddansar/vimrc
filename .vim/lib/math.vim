@@ -127,11 +127,11 @@ function! MathMatches()
       " Re-match stuff like 2x, 10X, 5y, 123xyz, 3D.
       " Match math variables that are preceded by a number.
       hi  link    SpMathNumInVar   Number
-      syn match   SpMathNumInVar   "\%#=1\w\@<![0-9]\+\%([eE][-+±∓]\?[0-9]\)\@!"   contains=@NoSpell contained containedin=SpMathVarInNum,SpMathFunctions
+      syn match   SpMathNumInVar   "\%#=1\w\@<![0-9]\+\%([eE][-+±∓]\?[0-9]\)\@!"   contains=@NoSpell contained containedin=SpMathVarInNum
 
       hi  link    SpMathVarInNum   Constant
       syn match   SpMathVarInNum   "\%#=1\<[0-9]\+\%(\%('s\>\)\@=\|[a-zA-Z]\%(\<0x\)\@<![a-zA-Z]*\w\@!\%(\%([0-9][eE]\)\@<!\|\%([-+±∓]\)\@!\)\)" contains=@NoSpell,SpMathNumInVar
-      syn match   SpMathVarInNum   "\%#=1\<[0]x\>" contains=@NoSpell,SpMathNumInVar
+      syn match   SpMathVarInNum   "\%#=1\<[0]x\>" contains=@NoSpell
 
       " Match x when it mean multiplication or hex number.
       " Not SpMathXInNum to not get included in SpUnicodeNoSpell
@@ -184,16 +184,27 @@ function! MathMatches()
 
       " Match imaginary i if contained in SpMathFunctions
       hi  link    Mathi Constant
-      syn match   Mathi "\w\@<!i" contains=@NoSpell contained containedin=SpMathFunctions
+      syn match   Mathi "[a-zA-Z_]\@<!i" contains=@NoSpell contained
 
       " Match more functions.
       hi  link    SpMathFunctions  Function
-      syn match   SpMathFunctions  "\%#=1\w\@<![f-hF-H][0-9₀-₉⁰¹²³⁴-⁹]*\>\%(['′]\?['′]\?(\)\@="  contains=@NoSpell,Conditional
+      syn match   SpMathFunctions  "\%#=1\w\@<![f-hF-H][0-9₀-₉⁻⁰¹²³⁴-⁹ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ_]*\%(['′]\?['′]\?[(]\)\@=" contains=@NoSpell,Conditional
+
+      " Highlight functions() immediately followed by ( with no spaces.
+      syn match   SpMathFunctions  "\%#=1\<[a-zA-Z_][a-zA-Z0-9_]\+[₀-₉⁻⁰¹²³⁴-⁹ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ_]*\%([(]\)\@=\%([(]\%(\%(ie\)\?s\)[)]\)\@!" contains=@NoSpell
 
       " Highlight math terms/functions.
-      syn match   SpMathFunctions  "\%#=1\w\@<!\%(mod\|lim\|log\|ln\)\w\@!" contains=@NoSpell
-      syn match   SpMathFunctions  "\%#=1\w\@<![0-9]*i\?\%(sinh\?\|cosh\?\|tanh\?\|sech\?\|coth\?\|csch\?\|arctanh\?\|cosech\?\)\w\@!" contains=@NoSpell,SpMathNumInVar
-      syn match   SpMathFunctions  "\%#=1\w\@<!\%(curl\|grad\|div\|rot\|proj\|det\)\w\@!" contains=@NoSpell,SpMathNumInVar
+      syn match   SpMathFunctions  "\%#=1\w\@<!\%(mod\|l\%(im\|og\|n\)\)\w\@!" contains=@NoSpell
+      syn match   SpMathFunctions  "\%#=1\d\@<=\%(mod\|l\%(im\|og\|n\)\)\w\@!" contains=@NoSpell contained containedin=SpMathVarInNum
+
+      syn match   SpMathFunctions  "\%#=1\w\@<!i\?\%(s\%(in[hc]\?\|ech\?\)\|c\%(os[hc]\?\|oth\?\|sch\?\|osech\?\)\|tanh\?\|arctanh\?\)\w\@!" contains=@NoSpell,Mathi
+      syn match   SpMathFunctions  "\%#=1\d\@<=i\?\%(s\%(in[hc]\?\|ech\?\)\|c\%(os[hc]\?\|oth\?\|sch\?\|osech\?\)\|tanh\?\|arctanh\?\)\w\@!" contains=@NoSpell,Mathi contained containedin=SpMathVarInNum
+
+      syn match   SpMathFunctions  "\%#=1\w\@<!\%(curl\|grad\|div\|rot\|proj\|det\)\w\@!" contains=@NoSpell
+
+      " Match loops and conditionals immediately followed by ( with no spaces.
+      hi  link  SpMathLoopCond Conditional
+      syn match SpMathLoopCond "\%#=1\<\%(if\|e\%(lse\|lif\|lsif\|lseif\)\|for\|while\|do\|repeat\|switch\|case\w\?\)\>\%([([]\)\@=" contains=@NoSpell containedin=SpellNoCapSpellColon,SpUnicodeNoSpell
       "------------------------------------------------------------------------
 
       " Needed to cap check after ":"
