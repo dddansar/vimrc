@@ -89,8 +89,9 @@ endfunction
 function! SpellCapCheckDsb() abort
    " Disable spellcapcheck and clear mappings and syntax
    setlocal spellcapcheck=
+   " silent! iunmap <buffer> <cr>
+   inoremap <buffer> <cr> <c-g>u<cr>
    silent! iunmap <buffer> <space>
-   silent! iunmap <buffer> <cr>
    silent! iunmap <buffer> '
    silent! hi  clear SpellWordCapError
    silent! hi  clear SpellWordCapError2
@@ -148,9 +149,10 @@ function! SpellCapCheckAdd() abort
    endif
 
    " LineStartCap is applied after one of these characters is pressed.
+   inoremap <buffer> <expr> <cr>    "<c-g>u" . LineStartCap("\<cr>")
    inoremap <buffer> <expr> <space> LineStartCap("\<space>")
-   inoremap <buffer> <expr> <cr>    LineStartCap("\<cr>")
    inoremap <buffer> <expr> '       LineStartCap("'")
+
    " My edits to vim_you_autocorrect means it does not autocorrect words in
    " syntax groups. Below are the syntax groups I want it to autocorrect in.
    let b:vim_you_autocorrect_include_groups = get(b:, 'vim_you_autocorrect_include_groups', [])
@@ -167,7 +169,7 @@ endfunction
 " Ignore spell cap checking on the following matches
 function! SpellIgnoreCapCheck() abort
    " Words allowed to remain lowercase, skip cap checking them.
-   let s:nocap_words_cond  = '\<\%(if\|e\%(lse\|lif\|lsif\|lseif\|nd\%(if\)\?\)\|for\%(each\)\?\|while\|do\|switch\|case\|default\|break\|continue\|return\|goto\|alias\)\>'
+   let s:nocap_words_cond  = '\<\%(if\|e\%(lse\|lif\|lsif\|lseif\|nd\%(if\)\?\)\|for\|while\|d\%(o\|efault\|isable\)\|repeat\|switch\|case\w\?\|break\|continue\|return\|goto\|jump\|alias\)\>'
    let s:nocap_words_logic = '\<\%(or\|and\|x\%(or\|nor\)\|n\%(ot\|and\|or\)\)\>'
    let s:nocap_words_logic_end = '\<\%(or\|and\|not\)\>'
 
@@ -181,6 +183,9 @@ function! SpellIgnoreCapCheck() abort
 
       execute 'syn match SpellNoCapSpellColon "' . s:nocap_words_cond  . '" contains=@NoSpell contained'
       execute 'syn match SpellNoCapSpellColon "' . s:nocap_words_logic . '" contains=@NoSpell contained'
+
+      " Match loops and conditionals anywhere if followed by a parenthesis.
+      execute 'syn match SpellNoCapSpell1 "' . s:nocap_words_cond  . '\%([([]\)\@=" contains=@NoSpell containedin=SpellNoCapSpellColon,SpUnicodeNoSpell'
    endif
 
    " In comments

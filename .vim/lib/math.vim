@@ -174,7 +174,7 @@ function! MathMatches()
       hi  link    SpMathMultiVars2 Constant
       syn match   SpMathMultiVars2 "\%#=1\w\@<![a-zA-Z][a-zA-Z]\%( \?\w\)\@!" contains=@NoSpell
 
-      syn match MathNotMultiVars2 "\<\%([iI][enst]\|[vV]s\|[wW]e\|[aA][nst]\|[tT]o\|[sS]o\|[bB]e\|[uU][nps]\|[rR]e\|[oO][fhknx]\|[hH]e\|[nN]o\|[mM]e\|[gG]o\)\>"
+      syn match MathNotMultiVars2 "\<\%([iI][enst]\|[vV]s\|[wW]e\|[aA][nmst]\|[tT]o\|[sS]o\|[bB]e\|[uU][nps]\|[rR]e\|[oO][fhknx]\|[hH]e\|[nN]o\|[mM]e\|[gG]o\)\>"
       syn match   MathNotMultiVars2 "\%#=1\<by\>"
       syn match   SpMathMultiVars2  "\%#=1\%(\w \?\)\@<!by\%( \?\w\)\@!" contains=@NoSpell
       syn match   MathNotMultiVars3 "\<\%(if\|do\|or\)\>"
@@ -188,7 +188,7 @@ function! MathMatches()
 
       " Match more functions.
       hi  link    SpMathFunctions  Function
-      syn match   SpMathFunctions  "\%#=1\w\@<![f-hF-H]\d*\>\%(['′]\?['′]\?(\)\@="  contains=@NoSpell,Conditional
+      syn match   SpMathFunctions  "\%#=1\w\@<![f-hF-H][0-9₀-₉⁰¹²³⁴-⁹]*\>\%(['′]\?['′]\?(\)\@="  contains=@NoSpell,Conditional
 
       " Highlight math terms/functions.
       syn match   SpMathFunctions  "\%#=1\w\@<!\%(mod\|lim\|log\|ln\)\w\@!" contains=@NoSpell
@@ -197,8 +197,8 @@ function! MathMatches()
       "------------------------------------------------------------------------
 
       " Needed to cap check after ":"
-      syn match SpellWordCapError "\%#=1^\s*\zs\<\%(i[enst]\|vs\|we\|a[nst]\|to\|so\|be\|u[nps]\|re\|o[fhknx]\|he\|no\|me\|go\)\>"
-      syn match SpellWordCapError2 "\<\%(i[enst]\|vs\|we\|a[nst]\|to\|so\|be\|u[nps]\|re\|o[fhknx]\|he\|no\|me\|go\)\>" contained
+      syn match SpellWordCapError "\%#=1^\s*\zs\<\%(i[enst]\|vs\|we\|a[nmst]\|to\|so\|be\|u[nps]\|re\|o[fhknx]\|he\|no\|me\|go\)\>"
+      syn match SpellWordCapError2 "\<\%(i[enst]\|vs\|we\|a[nmst]\|to\|so\|be\|u[nps]\|re\|o[fhknx]\|he\|no\|me\|go\)\>" contained
 
       let b:vim_you_autocorrect_include_groups = get(b:, 'vim_you_autocorrect_include_groups', [])
       let b:vim_you_autocorrect_include_groups += ['MathNotMultiVars2']
