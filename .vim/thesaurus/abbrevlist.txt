@@ -3023,6 +3023,8 @@ a_sum
 a_mult
 z_sum
 z_mult
+_alph
+_galph
 __Al
 __Be
 __Ga

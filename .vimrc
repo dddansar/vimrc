@@ -677,10 +677,10 @@ function! DefaultSettings()
       " You can use commands such as za, zM, zm, zr, zR, zc to enable and
       " disable folds. You can toggle folding with za and you can fold
       " everything with zm/zM and unfold everything with zr/zR.
-      set foldmethod=indent
+      " set foldmethod=indent
       " set foldignore=
       " Don't fold by default.
-      set nofoldenable
+      " set nofoldenable
       " set foldlevel=1
    endif
 
