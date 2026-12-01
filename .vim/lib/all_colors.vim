@@ -7187,7 +7187,11 @@ syn keyword HLTealBgW                 HLTealBgW
 " Cterm bold colors (colors in vim with no GUI)
 " NOTE: You can also see the colors below in vim with no GUI
 
-" Named colors Vim recognizes for cterm: `Black`, `DarkBlue`, `DarkGreen`, `DarkCyan`, `DarkRed`, `DarkMagenta`, `Brown`/`DarkYellow`, `LightGray`/`LightGrey`/`Gray`/`Grey`, `DarkGray`/`DarkGrey`, `Blue`/`LightBlue`, `Green`/`LightGreen`, `Cyan`/`LightCyan`, `Red`/`LightRed`, `Magenta`/`LightMagenta`, `Yellow`/`LightYellow`, `White`
+" Named colors Vim recognizes for cterm: `Black`, `DarkBlue`, `DarkGreen`,
+" `DarkCyan`, `DarkRed`, `DarkMagenta`, `Brown`/`DarkYellow`,
+" `LightGray`/`LightGrey`/`Gray`/`Grey`, `DarkGray`/`DarkGrey`,
+" `Blue`/`LightBlue`, `Green`/`LightGreen`, `Cyan`/`LightCyan`,
+" `Red`/`LightRed`, `Magenta`/`LightMagenta`, `Yellow`/`LightYellow`, `White`
 hi default HLCtermBlack          cterm=bold ctermfg=black
 hi default HLCtermDarkBlue       cterm=bold ctermfg=darkblue
 hi default HLCtermDarkGreen      cterm=bold ctermfg=darkgreen

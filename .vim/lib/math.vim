@@ -69,24 +69,27 @@ let b:math_loaded = 1
 function! MathMatches()
    if g:performance_mode <= 0
 
-      " NOTE: \%#=N at the very start of a pattern forces which regex engine Vim uses for that pattern:
+      " NOTE: \%#=N at the very start of a pattern forces which regex engine
+      " Vim uses for that pattern:
       "     \%#=0: automatic (the default; Vim picks)
       "     \%#=1: the old backtracking engine
       "     \%#=2: the newer NFA engine
-      " The NFA engine is generally faster on complex patterns, but the backtracking engine can win on short, simple ones.
+      " The NFA engine is generally faster on complex patterns, but the
+      " backtracking engine can win on short, simple ones.
       " It must be the first thing in the pattern.
-      " The global equivalent is :set regexpengine=1, but the per-pattern prefix lets you test one match at a time.
+      " The global equivalent is :set regexpengine=1, but the per-pattern
+      " prefix lets you test one match at a time.
 
       " Match single chars.
       "------------------------------------------------------------------------
       " Match single character in its own word.
       " NOTE: Vim's word-boundary atoms `\<`/`\>` are not matching some Unicode
-      " chars while it matches others... so `ˣ` is invisible to them as a boundary
-      " marker -> using \w\@<! instead of \< and \w\@! instead of \>
+      " chars... so `ˣ` is invisible to them as a boundary marker -> using
+      " \w\@<! instead of \< and \w\@! instead of \>
       " NOTE: \w\@<! over \W\@<=, because \W\@<= does not match start of line ^
-      "       so it needs to be \%(\W\|^\)\@<= instead and \%(\W\|^\)\zs with \zs
-      "       still does not properly match if preceding char was matched
-      "       elsewhere even with old Vim engine \%#=1...
+      "       so it needs to be \%(\W\|^\)\@<= instead of with \zs ase \zs does
+      "       not properly match if preceding char was matched elsewhere even
+      "       with old Vim engine \%#=1...
       " 16ˣ × 7ˣ
       " ˣ16 × ˣ7
       " aˣ × aˣ
@@ -97,7 +100,8 @@ function! MathMatches()
       hi  link    SpMathSingleChar    Constant
       syn match   SpMathSingleChar    "\%#=1\w\@<![b-zB-HJ-Z]\w\@!" contains=@NoSpell
 
-      " NOTE: using \zs to unmatch (s) if previous characters belong to any other syntax group
+      " NOTE: using \zs to unmatch (s) if previous characters belong to any
+      " other syntax group
       syn match   SpMathNotSingleChar "\%#=1\%([a-z][a-z]\)\zs(s)\@=" contains=@NoSpell,AllParen
       syn match   SpMathNotSingleChar "\%#=1'[dstm]\%([ :;,?!.>)\]]\|\n\)\@=" contains=@NoSpell
 
@@ -110,6 +114,10 @@ function! MathMatches()
       " \/\w\> is to not match a /d highlight o/
       syn match   SpMathSingleCharIaA2 "\%#=1\w\@<![IA]\%(\w\| \%([a-zA-Z0-9'"][a-zA-Z'"0-9]\|[0-9]\)\|'\%([dm]\|ve\|ll\)\>\| \/\w\>\)\@!" contains=@NoSpell
       syn match   SpMathSingleCharIaA2 "\%#=1\w\@<![a]\%(\w\| [a-zA-Z0-9'"$]\| \/\w\>\)\@!" contains=@NoSpell
+
+      syn match   SpMathNotSingleCharIaA "\%#=1\%(^\s*-\s*\)\@<=[AI]\>" contains=@NoSpell
+      syn match   SpMathNotSingleCharIaA "\%#=1\%([^ ] \)\@<=[a]\>\%( [a-z][a-z][a-z]\+\)\@=" contains=@NoSpell
+
       syn match   SpMathSingleCharIaA3 "\%#=1\w\@<![aA]\%( \%(was\|then\)\>\)\@=" contains=@NoSpell
       syn match   SpMathSingleCharIaA3 "\%#=1\w\@<![IaA]\%( \%(and\|o[rn]\|n\%(and\|o[rt]\|\)\|x\%(or\|nor\)\|exists\|with\|has\|but\|to\|i\%(mplies\|[ns]\)\|are\)\>\)\@=" contains=@NoSpell
 
@@ -118,8 +126,6 @@ function! MathMatches()
       syn match   SpMathSingleCharIaA4 "\%#=1\<[Tt]he [IaA]\>" contains=@NoSpell
       " Ignore spell check on "the" followed by "a" like in "the a variable".
       syn match   MathSingleCharThe  "\%#=1\<[Tt]he\>" contains=@NoSpell contained containedin=SpMathSingleCharIaA4
-
-      syn match   SpMathNotSingleCharIaA "\%#=1\%(^\s*-\s*\)\@<=[AI]" contains=@NoSpell
 
       hi  link    SpMathNumberedVar Constant
       syn match   SpMathNumberedVar "\%#=1\w\@<![a-z][0-9]\+\w\@!" contains=@NoSpell
@@ -146,7 +152,6 @@ function! MathMatches()
       " Matches 2332.329x10^+32  2323.32x10^-32
       hi  link    SpMathNumWithX   Number
       syn match   SpMathNumWithX   "\%#=1\%(\<\d\+\%(\.\d\+\)\?\|N\)\%(x[0-9]\+\)\+\w\@!" contains=@NoSpell,MathXInNum
-      " SpMathNumWithX2 does not work when merged in SpMathNumWithX/MathXInNum...
       hi  link    SpMathNumWithX2  Number
       syn match   SpMathNumWithX2  "\%#=1\%(×\)\@<=[0-9]\+\w\@!" contains=@NoSpell,MathXInNum,UnicodeOperators2
 
@@ -318,8 +323,7 @@ function! MathFundamentalKeywords()
       " premises to the theorem being proved following the rules of deduction.
       hi  link    MathAxioms   Statement
       syn keyword MathAxioms   axiom axioms Axiom Axioms axiomatic Axiomatic postulate postulates Postulate Postulates theorem theorems theory theories Theorem Theorems Theory Theories corollary corollaries Corollary Corollaries lemma lemmas Lemma Lemmas law laws Law Laws statement statements Statement Statements
-      syn keyword MathAxioms   ZFC  
-      syn match   MathAxioms   "\<Zermelo-Fraenkel\>" contains=@NoSpell
+      syn match   MathAxioms   "\<Z\%(ermelo-Fraenkel\|FC\)\>" contains=@NoSpell
       syn match   MathAxioms   "\<Peano\%('s\)\? \%([Aa]rithmetic\|[Aa]xioms\|[Pp]ostulates\)\>" contains=@NoSpell
 
       syn keyword MathAxioms property properties Property Properties identities Identities predicate predicates Predicate Predicates attribute attributes Attribute Attributes quality qualities Quality Qualities characteristic characteristics Characteristic Characteristics

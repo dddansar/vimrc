@@ -162,8 +162,12 @@ endif
 
 
 " NOTE: How Plugins are Loaded
-" Gvim uses a Runtime Path (rtp), which is a list of directories it searches for configuration and script files.
-" Startup loading: Any .vim script placed in the plugin/ subdirectory of your runtime path is automatically executed when you open gVim. In Vim 8+, You can organize plugins in a standard folder structure (pack/anyname/start/) and gVim will handle the path management for you.
+" Gvim uses a Runtime Path (rtp), which is a list of directories it searches
+" for configuration and script files.
+" Startup Loading: Any .vim script placed in the plugin/ subdirectory of your
+" runtime path is automatically executed when you open gVim. In Vim 8+, You
+" can organize plugins in a standard folder structure (pack/anyname/start/)
+" and gVim will handle the path management for you.
 
 
 "=================================== AI API ===================================
@@ -234,7 +238,10 @@ let g:claude_use_1m_context = 0
 " Manually save (append) history to ~/claude_history.txt with <leader>cs
 nnoremap <leader>cs :w >> ~/claude_history.txt<cr>
 " NOTE: You can see all the current session's token usages with :messages.
-" Enable batch mode. Results come back later (most complete within an hour, results are guaranteed within 24 hours). Uses a polling mechanism to retrieve results (every 30 seconds by default). No tool use during batch. A 50% cost discount is applied during batch mode.
+" Enable batch mode. Results come back later (most complete within an hour,
+" results are guaranteed within 24 hours). Uses a polling mechanism to
+" retrieve results (every 30 seconds by default). No tool use during batch. A
+" 50% cost discount is applied during batch mode.
 let g:claude_batch_api = 0
 " Prompt caching: 0 = disabled, 1 = 5-minute TTL, 2 = 1-hour TTL
 " Caching reduces costs by reusing the system prompt and conversation history
@@ -337,8 +344,8 @@ function! CommonSettings()
    "---------------------------------------------------------------------------
    " NOTE: Need to set colorscheme after syntax on or highlight groups defined
    "       before 'syntax on' may be partially reset.
-   " /d Load colorscheme y/ before checking file size in the MainFunction augroup to
-   " avoid a white flash when first opening new files.
+   " /d Load colorscheme y/ before checking file size in the MainFunction
+   " augroup to avoid a white flash when first opening new files.
    "---------------------------------------------------------------------------
    call LoadColorscheme()
 
@@ -518,8 +525,8 @@ function! DefaultSettings()
    set laststatus=2
 
    " statusline: sets the text in the status line bar under the file.
-   " statusline refreshes on cursor movement, mode changes (insert → normal, etc.)
-   " buffer changes (edits, saves), window focus changes, any command execution.
+   " statusline refreshes on cursor movement, mode changes (insert → normal...)
+   " buffer changes (edits, saves), window focus changes, any command.
    " %n: buffer number, %f: file path, %t: file name only %h: help buffer
    " flag, %=: creates sections %m: modified flag," \ : add space, %p: line
    " percentage, %r: display read only [RO], %v display current column number,
@@ -613,6 +620,7 @@ function! DefaultSettings()
    set linebreak
 
    " Automatically enter a new line after X characters (0 means never).
+   " Can get overriden! See ":verbose set textwidth?" if it does
    set textwidth=0
 
    " In GVim, 'guioptions' controls whether various GUI widgets are shown.
@@ -812,8 +820,8 @@ function! DefaultSettings()
 
 
    "---------------------------------------------------------------------------
-   " NOTE: This file is responsible for /d loading additional options r/ based on
-   " the file extension/filetype
+   " NOTE: This file is responsible for /d loading additional options r/ based
+   " on the file extension/filetype
    "---------------------------------------------------------------------------
    if !exists("b:filetype_settings_loaded")
       source $vim_folder_path/lib/filetype_settings.vim
@@ -1340,6 +1348,12 @@ function! LoadMappings()
    vnoremap <leader>rr <esc>m'gv"zy:%s/\V\C\<<c-r>=escape(@z,'/\')<cr>\>/<c-r>=escape(@z,'/\&~')<cr>/g<left><left>
 
 
+   " Search for comments over 79 columns long. Then use gqq in normal mode or
+   " gq in visual mode to automatically wrap the comments at whatever value
+   " textwidth is set to (usually to 79 or 78).
+   nnoremap <leader>s/ :execute '/^\s*' . escape(b:comment_leader, '/\.*$^~[]') . '.*\%>80v'<CR>
+
+
    " Search for CamelCase.
    nnoremap <leader>sC /\(\<\u\l\+\\|\l\+\)\(\u\)<cr>
    " Convert each NameLikeThis to name_like_this in current line.
@@ -1794,7 +1808,7 @@ function! LoadMappings()
    " :cfirst first entry
    " :clast last entry
    " :cnext / :cprev next / previous (accept a count, e.g. :3cnext)
-   " :cnfile / :cpfile first entry in next / previous file (only useful with multiple files)
+   " :cnfile / :cpfile first entry in next / previous file
    " :cc N entry number N
    nnoremap <leader>qf :call QfMode(1)<cr>:cfirst<cr>
    nnoremap <leader>ql :call QfMode(1)<cr>:clast<cr>
@@ -2020,8 +2034,8 @@ endfun
 
 "------------------------------------------------------------------------------
 " Function: SynGroup()
-" Description: /d Displays the name of the syntax group y/ that is being applied
-"              under the cursor. Helps you debug which syntax group is giving
+" Description: /d Displays the name of the syntax group y/ being applied under
+"              the cursor. Helps you debug which syntax group is giving
 "              you issues.
 "------------------------------------------------------------------------------
 function! SynGroup()
@@ -2055,7 +2069,7 @@ endfunction
 
 "------------------------------------------------------------------------------
 " Function: s:visual_hold_reset()
-" Description: /d Hack fix for Vim/NeoVim on my linux not copying selections o/ to
+" Description: /d Hack fix for Vim/NeoVim if linux not copying selections o/ to
 "              the linux selection buffer even though I have clipboard utility
 "              installed and loaded...
 "
@@ -2157,7 +2171,7 @@ command! -nargs=1 UnicodeSearch call UnicodeSearch(<q-args>)
 
 "------------------------------------------------------------------------------
 " Function: LargeFileSettings()
-" Description: /d Load large files faster y/ by not using default settings or syntax.
+" Description: /d Load large files faster y/ by not using settings or syntax.
 "------------------------------------------------------------------------------
 function! LargeFileSettings()
    let g:EnteredLargeFile = 1
@@ -2187,8 +2201,8 @@ endfunction
 
 "------------------------------------------------------------------------------
 " Augroup: MainFunction
-" Description: This is basically the equivalent of main() in C. /d MainFunction() r/
-"              /d loads everything else in this file r/. First loads CommonSettings()
+" Description: Basically the equivalent of main() in C. /d MainFunction() r/
+"              /d loads everything else in this file r/. Loads CommonSettings()
 "              then checks the file size, and if less than g:LargeFile, load
 "              DefaultSettings() otherwise load LargeFileSettings().
 "------------------------------------------------------------------------------
@@ -2204,8 +2218,8 @@ augroup MainFunction
    " Set max file size for AI API
    " autocmd BufReadPre * let f=getfsize(expand("<afile>")) | if f >= g:MaxAIAPIFile | let g:claude_disable = 1 | endif
 
-   " Decide whether to call DefaultSettings() or LargeFileSettings() based on the
-   " file size.
+   " Decide whether to call DefaultSettings() or LargeFileSettings() based on
+   " the file size.
    autocmd BufReadPre * let f=getfsize(expand("<afile>")) |
       \ if f >= g:LargeFile || f == -2 | call LargeFileSettings() | let g:claude_disable = 1 |
       \ else | call DefaultSettings() | endif
