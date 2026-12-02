@@ -101,6 +101,7 @@ endif
 "
 " Keywords:
 " function! AllTruth()
+" function! AllErrors()
 " function! AllCopyright()
 " function! AllSudo()
 "
@@ -974,6 +975,11 @@ function! AllTruth()
    " Common Keywords
    hi  link    AllKeywords  Statement
    syn keyword AllKeywords  true TRUE false FALSE null NULL
+endfunction
+
+function! AllErrors()
+   hi  link  AllErrors  Exception
+   syn match AllErrors  "\<error\>"  contains=@NoSpell
 endfunction
 
 function! AllCopyright()

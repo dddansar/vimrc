@@ -83,6 +83,7 @@ endif
 
 " NOTE: Need to move AllOperators before AllHLExclamations()
 call AllOperators()
+call AllErrors()
 call AllFilesDefaultSyntax()
 
 " smartindent in Vim is an indentation option that provides automatic
@@ -191,8 +192,8 @@ if expand('%:t') =~# '.*regex.*\.txt$' || expand('%:t') =~# '.*substitution_tuto
    " This helps prevent runaway \* if they are in quotes, and keeps the quotes
    " colorless for regex
    hi link    TextQuotesLookbehind TextNoColor
-   syn region TextQuotesLookbehind matchgroup=AllQuotesLookbehind start=+\%#=1\%(\%(\s\|^\|[([{,=]\)\@<=\)"+ms=s skip=+\%#=1""+ end=+\%#=1"\%(\W\|\n\)\@=+ oneline keepend contains=AllNumbers1,TextLinuxCommands,AllDefineDollar,@ClusterAllSpellNoCol,AllIgnoreSpellExtendedLatin
-   syn region TextQuotesLookbehind matchgroup=AllQuotesLookbehind start=+\%#=1\%(\%(\s\|^\|[([{,=]\)\@<=\)'+ms=s skip=+\%#=1''+ end=+\%#=1'\%(\W\|\n\)\@=+ oneline keepend contains=AllNumbers1,TextLinuxCommands,AllDefineDollar,@ClusterAllSpellNoCol,AllIgnoreSpellExtendedLatin
+   syn region TextQuotesLookbehind matchgroup=AllQuotesLookbehind start=+\%#=1\%(\%(\s\|^\|[([{,=]\)\@<=\)"+ms=s skip=+\%#=1""+ end=+\%#=1"\%(\W\|\n\)\@=+ oneline keepend contains=AllNumbers1,TextLinuxCommands,AllDefineDollar,@ClusterAllSpellNoCol,AllIgnoreSpellExtendedLatin,AllWebLinks0,AllWebLinks1,AllWebLinks2
+   syn region TextQuotesLookbehind matchgroup=AllQuotesLookbehind start=+\%#=1\%(\%(\s\|^\|[([{,=]\)\@<=\)'+ms=s skip=+\%#=1''+ end=+\%#=1'\%(\W\|\n\)\@=+ oneline keepend contains=AllNumbers1,TextLinuxCommands,AllDefineDollar,@ClusterAllSpellNoCol,AllIgnoreSpellExtendedLatin,AllWebLinks0,AllWebLinks1,AllWebLinks2
 
    call RegexMatches(0)
    call RegexMatchesVim(0)
