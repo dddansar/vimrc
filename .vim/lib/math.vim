@@ -113,13 +113,13 @@ function! MathMatches()
 
       " \/\w\> is to not match a /d highlight o/
       syn match   SpMathSingleCharIaA2 "\%#=1\w\@<![IA]\%(\w\| \%([a-zA-Z0-9'"][a-zA-Z'"0-9]\|[0-9]\)\|'\%([dm]\|ve\|ll\)\>\| \/\w\>\)\@!" contains=@NoSpell
-      syn match   SpMathSingleCharIaA2 "\%#=1\w\@<![a]\%(\w\| [a-zA-Z0-9'"$]\| \/\w\>\)\@!" contains=@NoSpell
+      syn match   SpMathSingleCharIaA2 "\%#=1\w\@<![a]\%(\w\| [a-zA-Z0-9'"$]\%([a-zA-Z'"0-9]\| [a-zA-Z][a-z]\)\| \/\w\>\)\@!" contains=@NoSpell
 
       syn match   SpMathNotSingleCharIaA "\%#=1\%(^\s*-\s*\)\@<=[AI]\>" contains=@NoSpell
       syn match   SpMathNotSingleCharIaA "\%#=1\%([^ ] \)\@<=[a]\>\%( [a-z][a-z][a-z]\+\)\@=" contains=@NoSpell
 
       syn match   SpMathSingleCharIaA3 "\%#=1\w\@<![aA]\%( \%(was\|then\)\>\)\@=" contains=@NoSpell
-      syn match   SpMathSingleCharIaA3 "\%#=1\w\@<![IaA]\%( \%(and\|o[rn]\|n\%(and\|o[rt]\|\)\|x\%(or\|nor\)\|exists\|with\|has\|but\|to\|i\%(mplies\|[ns]\)\|are\)\>\)\@=" contains=@NoSpell
+      syn match   SpMathSingleCharIaA3 "\%#=1\w\@<![IaA]\%( \%(a\%(nd\|re\|ppear\(s\|ed\)\?\)\?\|o[rn]\|n\%(and\|o[rt]\|\)\|x\%(or\|nor\)\|exists\|with\|has\|b\%(e\|ut\)\|to\|i\%(mplies\|[ns]\)\)\>\)\@=" contains=@NoSpell
 
       hi  link    SpMathSingleCharIaA4 Constant
       syn match   SpMathSingleCharIaA4 "\%#=1\%(\w\)\@<= A\>" contains=@NoSpell
@@ -179,10 +179,10 @@ function! MathMatches()
       hi  link    SpMathMultiVars2 Constant
       syn match   SpMathMultiVars2 "\%#=1\w\@<![a-zA-Z][a-zA-Z]\%( \?\w\)\@!" contains=@NoSpell
 
-      syn match MathNotMultiVars2 "\<\%([iI][enst]\|[vV]s\|[wW]e\|[aA][nmst]\|[tT]o\|[sS]o\|[bB]e\|[uU][nps]\|[rR]e\|[oO][fhknx]\|[hH]e\|[nN]o\|[mM]e\|[gG]o\)\>"
+      syn match MathNotMultiVars2 "\<\%([iI][ensft]\|[vV]s\|[wW]e\|[aA][nmst]\|[tT]o\|[sS]o\|[bB]e\|[uU][nps]\|[rR]e\|[oO][fhknx]\|[hH]e\|[nN]o\|[mM]e\|[gG]o\)\>"
       syn match   MathNotMultiVars2 "\%#=1\<by\>"
       syn match   SpMathMultiVars2  "\%#=1\%(\w \?\)\@<!by\%( \?\w\)\@!" contains=@NoSpell
-      syn match   MathNotMultiVars3 "\<\%(if\|do\|or\)\>"
+      syn match   MathNotMultiVars3 "\<\%(if\|do\|or\|clk\|out\)\>" contains=@NoSpell
 
       " hi  link    SpMathMultiVars3 Constant
       " syn match   SpMathMultiVars3 "\%#=1\w\@<!\w\%(.⃗\)\@=" contains=@NoSpell  containedin=RegexRanges
@@ -196,7 +196,7 @@ function! MathMatches()
       syn match   SpMathFunctions  "\%#=1\w\@<![f-hF-H][0-9₀-₉⁻⁰¹²³⁴-⁹ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ_]*\%(['′]\?['′]\?[(]\)\@=" contains=@NoSpell,Conditional
 
       " Highlight functions() immediately followed by ( with no spaces.
-      syn match   SpMathFunctions  "\%#=1\<[a-zA-Z_][a-zA-Z0-9_]\+[₀-₉⁻⁰¹²³⁴-⁹ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ_]*\%([(]\)\@=\%([(]\%(\%(ie\)\?s\)[)]\)\@!" contains=@NoSpell
+      syn match   SpMathFunctions  "\%#=1\<[a-zA-Z_][a-zA-Z0-9_]\+[₀-₉⁻⁰¹²³⁴-⁹ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ_]*\%([({[]\)\@=\%([(]\%(\%(ie\)\?s\)[)]\)\@!" contains=@NoSpell
 
       " Highlight math terms/functions.
       syn match   SpMathFunctions  "\%#=1\w\@<!\%(mod\|l\%(im\|og\|n\)\)\w\@!" contains=@NoSpell
@@ -205,8 +205,9 @@ function! MathMatches()
       syn match   SpMathFunctions  "\%#=1\w\@<!i\?\%(s\%(in[hc]\?\|ech\?\)\|c\%(os[hc]\?\|oth\?\|sch\?\|osech\?\)\|tanh\?\|arctanh\?\)\w\@!" contains=@NoSpell,Mathi
       syn match   SpMathFunctions  "\%#=1\d\@<=i\?\%(s\%(in[hc]\?\|ech\?\)\|c\%(os[hc]\?\|oth\?\|sch\?\|osech\?\)\|tanh\?\|arctanh\?\)\w\@!" contains=@NoSpell,Mathi contained containedin=SpMathVarInNum
 
-      syn match   SpMathFunctions  "\%#=1\w\@<!\%(curl\|grad\|div\|rot\|proj\|det\)\w\@!" contains=@NoSpell
-
+      syn match   SpMathFunctions  "\%#=1\w\@<!\%(curl\|grad\|flux\|rot\|proj\|det\)\w\@!" contains=@NoSpell
+      syn match   SpMathFunctions  "\%#=2\w\@<!div\%( \+[a-zA-Z]* *(\| \+\%(.⃗\|.̂\)\|\n\)\@=" contains=@NoSpell
+ " *[]\>\| 
       " Match loops and conditionals immediately followed by ( with no spaces.
       hi  link  SpMathLoopCond Conditional
       syn match SpMathLoopCond "\%#=1\<\%(if\|e\%(lse\|lif\|lsif\|lseif\)\|for\|while\|do\|repeat\|switch\|case\w\?\)\>\%([([]\)\@=" contains=@NoSpell containedin=SpellNoCapSpellColon,SpUnicodeNoSpell

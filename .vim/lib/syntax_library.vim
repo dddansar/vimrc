@@ -49,6 +49,7 @@ endif
 " Ignores Spell:
 " function! AllIgnoreSpellings()
 " function! AllIgnoreSpellingsFunc()
+" function! AllIgnoreSpellingsVarEq()
 " function! AllIgnoreSpellExtendedLatin(contained_en)
 "
 " Programming Functions:
@@ -294,16 +295,24 @@ endfunction
 function! AllIgnoreSpellingsFunc()
    if g:performance_mode <= 0
       " Ignore spell on functions () followed by () or arrays [].
-      " No need to match dashes or numbers or uppercase as that is covered.
+      " NOTE: No need to match dashes or numbers or uppercase, that is already
+      " covered in AllIgnoreSpellings().
       hi  link     AllSpellCommColor3  Comment
-      syn match    AllSpellCommColor3  "\%#=1\<[a-z][a-z]\+\>\%(\s*\%(()\|\[\]\)\)\@=" contains=@NoSpell,@ClusterHLWords contained containedin=@ClusterCommentsPlusComScope
-      syn match    AllSpellNoColor3    "\%#=1\<[a-z][a-z]\+\>\%(\s*\%(()\|\[\]\)\)\@=" contains=TOP,@ClusterSpellWordCapError
-
+      syn match    AllSpellCommColor3  "\%#=1\<[a-zA-Z][a-z]\+\>\%(\s*\%(()\|\[\]\)\)\@=" contains=@NoSpell,@ClusterHLWords contained containedin=@ClusterCommentsPlusComScope
+      syn match    AllSpellNoColor3    "\%#=1\<[a-zA-Z][a-z]\+\>\%(\s*\%(()\|\[\]\)\)\@=" contains=TOP,@ClusterSpellWordCapError
       " Ignore spell on functions( immediately followed by ( with no spaces.
-      " No need to match dashes or numbers or uppercase as that is covered.
+      hi  link     AllSpellCommColor3  Comment
+      syn match    AllSpellCommColor3  "\%#=1\<[a-zA-Z][a-z]\+\>\%([(]\)\@=\%([(]\%(\%(ie\)\?s\)[)]\)\@!" contains=@NoSpell,@ClusterHLWords contained containedin=@ClusterCommentsPlusComScope
+      syn match    AllSpellNoColor3    "\%#=1\<[a-zA-Z][a-z]\+\>\%([(]\)\@=\%([(]\%(\%(ie\)\?s\)[)]\)\@!" contains=TOP,@ClusterSpellWordCapError
+   endif
+endfunction
+
+function! AllIgnoreSpellingsVarEq()
+   if g:performance_mode <= 0
+      " Ignore spell on variables= immediately followed by = with no spaces.
       hi  link     AllSpellCommColor4  Comment
-      syn match    AllSpellCommColor4  "\%#=1\<[a-z][a-z]\+\>\%([(]\)\@=\%([(]\%(\%(ie\)\?s\)[)]\)\@!" contains=@NoSpell,@ClusterHLWords contained containedin=@ClusterCommentsPlusComScope
-      syn match    AllSpellNoColor4    "\%#=1\<[a-z][a-z]\+\>\%([(]\)\@=\%([(]\%(\%(ie\)\?s\)[)]\)\@!" contains=TOP,@ClusterSpellWordCapError
+      syn match    AllSpellCommColor4  "\%#=1\<\w\+\>\%(=\)\@=" contains=@NoSpell,@ClusterHLWords contained containedin=@ClusterCommentsPlusComScope
+      syn match    AllSpellNoColor4    "\%#=1\<\w\+\>\%(=\)\@=" contains=TOP,@ClusterSpellWordCapError
    endif
 endfunction
 
@@ -320,7 +329,8 @@ function! AllIgnoreSpellExtendedLatin(contained_en)
       " Pinyin, and African languages like Hausa, Yoruba, Igbo...
       " Latin Extended Additional (U+1E00-U+1EFF): (Ḁ-ỿ) Covers Vietnamese,
       " Welsh, and scholarly transliterations of Arabic, Sanskrit, Hebrew...
-      execute 'syn match  AllIgnoreSpellExtendedLatin "\<[a-zA-Z]*[À-ɏḀ-ỿ]\+[a-zA-ZÀ-ɏḀ-ỿ]*\>" contains=@NoSpell ' . (a:contained_en == 1 ? 'contained ' : '')
+      " execute 'syn match  AllIgnoreSpellExtendedLatin "\<[a-zA-Z]*[À-ɏḀ-ỿ]\+[a-zA-ZÀ-ɏḀ-ỿ]*\>" contains=@NoSpell ' . (a:contained_en == 1 ? 'contained ' : '')
+      execute 'syn match  AllIgnoreSpellExtendedLatin "\<[a-zA-Z]*[À-ÖØ-öø-ɏḀ-ỿ]\+[a-zA-ZÀ-ÖØ-öø-ɏḀ-ỿ]*\>" contains=@NoSpell ' . (a:contained_en == 1 ? 'contained ' : '')
    endif
 endfunction
 "------------------------------------------------------------------------------
@@ -329,9 +339,9 @@ endfunction
 "------------------------------------------------------------------------------
 function! AllFunctions()
    if g:performance_mode <= 0
-      " Highlight functions() followed by (.
+      " Highlight functions() followed by ().
       hi  link    AllFunctions    Function
-      syn match   AllFunctions    "\<[a-zA-Z_][a-zA-Z0-9_]\+\%(\s*[(]\)\@=" contains=@NoSpell
+      syn match   AllFunctions    "\<[a-zA-Z_][a-zA-Z0-9_]\+\%(\s*()\)\@=" contains=@NoSpell
    endif
 endfunction
 function! AllFunctionsNoSpace()

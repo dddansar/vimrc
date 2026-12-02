@@ -164,6 +164,7 @@ if expand('%:t') =~# '\.uni\.txt$'
    call AllUnwantedCharacters(1)
    call UnicodeNoSpell()
    call AllIgnoreSpellingsFunc()
+   call AllIgnoreSpellingsVarEq()
    call SpellIgnoreCapCheck()
 else
    call AllIgnoreSpellExtendedLatin(0)

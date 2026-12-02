@@ -2,7 +2,7 @@
 
 Contains ALL my vimrc settings.
 
-See the vimrc_base repo instead if you want a simplified version of my vimrc repo without all the extra clutter that don't apply for most users.
+See the vimrc_base repo instead if you want a simplified version of my vimrc repo without all the extra options that don't apply for most users.
 
 ## Features
 
@@ -19,6 +19,7 @@ See the vimrc_base repo instead if you want a simplified version of my vimrc rep
 - Includes performance optimization features and multiple performance modes
 - Includes AI Integration with Pasky's plugin for using Anthropic's Claude AI via an API (Now also supports OpenAI/ChatGPT, Gemini and Qwen/Ollama!!!)
 - Includes custom mappings and abbreviations
+- Adds math and Unicode syntax and abbreviations
 - Adds improved Unicode support with tpope/vim-characterize plugin, and added a function to search in Unicode names
 - Improved search and replace functionality with mappings
 - Contains autocorrect and spell checking support
