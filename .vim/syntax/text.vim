@@ -73,8 +73,12 @@ if expand('%:t') =~# '\.uni\.txt$'
    source $vim_folder_path/lib/math.vim
    source $vim_folder_path/lib/math_mappings.vim
    source $vim_folder_path/lib/unicode.vim
+   call UnicodeDefaultSyntax(1)
    " setlocal nospell
    call AllShiftOp()
+else
+   source $vim_folder_path/lib/unicode.vim
+   call UnicodeDefaultSyntax(0)
 endif
 
 " NOTE: Need to move AllOperators before AllHLExclamations()
@@ -184,7 +188,8 @@ call AllTitlesNotContained()
 if expand('%:t') =~# '.*regex.*\.txt$' || expand('%:t') =~# '.*substitution_tutorial\.txt$'
    call AllQuotesLookbehind(1)
 
-   " This helps prevent runaway \* if they are in quotes, and keeps the quotes colorless for regex
+   " This helps prevent runaway \* if they are in quotes, and keeps the quotes
+   " colorless for regex
    hi link    TextQuotesLookbehind TextNoColor
    syn region TextQuotesLookbehind matchgroup=AllQuotesLookbehind start=+\%#=1\%(\%(\s\|^\|[([{,=]\)\@<=\)"+ms=s skip=+\%#=1""+ end=+\%#=1"\%(\W\|\n\)\@=+ oneline keepend contains=AllNumbers1,TextLinuxCommands,AllDefineDollar,@ClusterAllSpellNoCol,AllIgnoreSpellExtendedLatin
    syn region TextQuotesLookbehind matchgroup=AllQuotesLookbehind start=+\%#=1\%(\%(\s\|^\|[([{,=]\)\@<=\)'+ms=s skip=+\%#=1''+ end=+\%#=1'\%(\W\|\n\)\@=+ oneline keepend contains=AllNumbers1,TextLinuxCommands,AllDefineDollar,@ClusterAllSpellNoCol,AllIgnoreSpellExtendedLatin

@@ -55,6 +55,7 @@ let b:qf_loaded = 1
 source $vim_folder_path/lib/more_colors.vim
 source $vim_folder_path/lib/syntax_library.vim
 source $vim_folder_path/lib/unicode.vim
+call UnicodeDefaultSyntax(0)
 " echom "qf.vim source files loaded"
 
 call AllCaps()

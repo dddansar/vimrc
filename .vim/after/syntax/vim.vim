@@ -64,6 +64,7 @@ if expand('%:t') =~# '^math_mappings\.vim$'
 endif
 if expand('%:t') =~# '\(math_mappings\|math\|unicode\)\.vim$'
    source $vim_folder_path/lib/unicode.vim
+   call UnicodeDefaultSyntax(1)
 endif
 if expand('%:t') =~# '^all_colors\.vim$'
    source $vim_folder_path/lib/all_colors.vim
